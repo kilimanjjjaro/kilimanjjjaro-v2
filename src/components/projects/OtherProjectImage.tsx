@@ -57,7 +57,7 @@ export default function OtherProjectImage({
               ? OTHER_PROJECT_REPOSITORY_IMAGE_HEIGHT
               : OTHER_PROJECT_IMAGE_HEIGHT
           }
-          priority
+          preload
         />
       </motion.div>
     </div>
