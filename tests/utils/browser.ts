@@ -1,5 +1,11 @@
-import { expect, type BrowserContext, type Page } from '@playwright/test'
+import {
+  expect,
+  type BrowserContext,
+  type Locator,
+  type Page
+} from '@playwright/test'
 import { LOCALE_COOKIE } from '@/lib/constants/cookies'
+import getCenter from '@/lib/utils/getCenter'
 import {
   APP_READY_TIMEOUT_MS,
   NO_ELEMENTS,
@@ -16,6 +22,7 @@ import {
   MISSING_ELEMENT_WIDTH,
   MISSING_SLIDE_INDEX,
   MOUSE_MOVE_STEPS,
+  STABLE_BOX_INTERVAL_MS,
   OTHER_PROJECTS_SETTLE_TIMEOUT_MS,
   SETTLED_TOLERANCE_PX,
   SINGLE_ELEMENT
@@ -144,4 +151,41 @@ export async function declineCookies(page: Page, headline: string) {
     .getByRole('button', { name: 'Close cookies consent' })
     .dispatchEvent('click')
   await expect(banner).toHaveCount(NO_ELEMENTS)
+}
+
+export async function stableBoundingBox(locator: Locator) {
+  let previous = ''
+  await expect
+    .poll(
+      async () => {
+        const current = JSON.stringify(await locator.boundingBox())
+        const isStable = current === previous
+        previous = current
+        return isStable
+      },
+      { intervals: [STABLE_BOX_INTERVAL_MS] }
+    )
+    .toBe(true)
+
+  const box = await locator.boundingBox()
+  if (box === null) throw new Error('element not visible')
+
+  return box
+}
+
+export async function dragBy(
+  page: Page,
+  handle: Locator,
+  dx: number,
+  dy: number
+) {
+  const box = await handle.boundingBox()
+  if (box === null) throw new Error('drag handle not visible')
+
+  const x = box.x + getCenter(box.width)
+  const y = box.y + getCenter(box.height)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: MOUSE_MOVE_STEPS })
+  await page.mouse.up()
 }

@@ -9,6 +9,7 @@ import { FEATURED_PROJECTS } from '@/lib/constants/projects'
 import {
   carouselIndex,
   countPartialIntroFrames,
+  dragBy,
   declineCookies,
   expectCursorAtRest,
   openContactForm,
@@ -19,6 +20,7 @@ import {
   scrollButtonState,
   scrollTo,
   showCompactNavbar,
+  stableBoundingBox,
   waitForApp
 } from '../utils/browser'
 import { unexpectedErrors } from '../utils/errors'
@@ -34,11 +36,13 @@ import {
   CURSOR_REST_COLOR,
   CURSOR_SELECTOR,
   CURSOR_START_Y,
+  DRAG_DISTANCE_PX,
   FIRST_OTHER_PROJECT,
   FIRST_SLIDE_INDEX,
   HEADLINE_SAMPLING_MS,
   MIN_CAROUSEL_ARROW_WIDTH_PX,
   MIN_CURSOR_WIDTH_PX,
+  MIN_DRAGGED_PX,
   MIN_INTRO_FRAMES,
   MIN_SCROLLED_OFFSET_PX,
   MIN_SCROLLED_ROTATION,
@@ -379,6 +383,26 @@ test.describe('contact form', () => {
     await expect(form.getByText('components', { exact: true })).toBeVisible()
     await form.locator('header button').click()
     await expect(form).toBeHidden()
+  })
+
+  test('moves when dragged by its header', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Dragging is checked with a mouse')
+    await page.goto('/')
+    await waitForApp(page)
+
+    const form = await openContactForm(page, introducing.letsTalkButton)
+    const before = await stableBoundingBox(form)
+
+    await dragBy(
+      page,
+      form.locator('header p'),
+      -DRAG_DISTANCE_PX,
+      DRAG_DISTANCE_PX
+    )
+    const after = await stableBoundingBox(form)
+
+    expect(before.x - after.x).toBeGreaterThanOrEqual(MIN_DRAGGED_PX)
+    expect(after.y - before.y).toBeGreaterThanOrEqual(MIN_DRAGGED_PX)
   })
 })
 

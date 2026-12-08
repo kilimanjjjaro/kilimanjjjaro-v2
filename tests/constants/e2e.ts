@@ -51,6 +51,9 @@ export const MIN_CAROUSEL_ARROW_WIDTH_PX = 100
 export const CAROUSEL_HOVER_RATIO = 0.75
 export const CAROUSEL_RIGHT_SIDE_RATIO = 0.8
 export const MOUSE_MOVE_STEPS = 5
+export const STABLE_BOX_INTERVAL_MS = 200
+export const DRAG_DISTANCE_PX = 120
+export const MIN_DRAGGED_PX = 100
 
 export const MISSING_SLIDE_INDEX = -1
 export const FIRST_SLIDE_INDEX = 0
